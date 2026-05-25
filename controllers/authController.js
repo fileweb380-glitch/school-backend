@@ -2,9 +2,34 @@ const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 
 // USER SIGNUP
+// USER SIGNUP
 exports.signup = async (req, res) => {
-  const user = await User.create(req.body);
-  res.json(user);
+
+  try {
+
+    const user = await User.create(req.body);
+
+    const token = jwt.sign(
+      {
+        id: user._id,
+        role: "user"
+      },
+      process.env.JWT_SECRET
+    );
+
+    res.json({
+      token,
+      user
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      message: err.message
+    });
+
+  }
+
 };
 
 // USER LOGIN
